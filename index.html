@@ -27,7 +27,6 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    /* Fix del recuadro blanco al deslizar */
     html {
       background-color: var(--bg);
       overscroll-behavior-y: none;
@@ -46,7 +45,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* Pantalla PIN */
     #pinScreen {
       position: fixed;
       inset: 0;
@@ -112,7 +110,6 @@
     .greeting { margin: 4px 0 14px 0; font-size: 20px; font-weight: 700; }
     .greeting small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
 
-    /* Tarjeta de turnos disponibles para estado de WhatsApp */
     .avail-card {
       background: linear-gradient(135deg, #211D17 0%, #1C1A17 100%);
       border: 1px solid rgba(212, 168, 67, 0.45);
@@ -335,7 +332,6 @@
 </head>
 <body>
 
-<!-- Pantalla de PIN (solo se pide si se cerró sesión) -->
 <div id="pinScreen">
   <h1>MANZU BARBER SHOP</h1>
   <p>Ingresá tu PIN de acceso</p>
@@ -359,7 +355,6 @@
       <small id="homeDateText">Resumen del día</small>
     </div>
 
-    <!-- Turnos disponibles del día (para publicar en estado) -->
     <div id="homeAvailableCard"></div>
 
     <div class="stats-grid">
@@ -564,7 +559,7 @@
       </div>
       <div class="form-group">
         <label>Duración (min)</label>
-        <input type="number" id="sDuracion" class="input" min="5" step="5" value="30">
+        <input type="number" id="sDuracion" class="input" min="5" step="5" value="60">
       </div>
     </div>
     <div class="form-group">
@@ -621,10 +616,8 @@
 <div id="loader"><div class="spinner"></div><span>Sincronizando...</span></div>
 
 <script>
-  // URL verificada de tu Web App de Google Apps Script
   const API_URL = 'https://script.google.com/macros/s/AKfycbzIvvZr9DsWOu8lPsFv-bf9hwY73T32Ag97gpMkiCzniSEBgMx4ORz0IDXJraiJv40R/exec';
 
-  // PIN por defecto 1234 (queda guardado para no pedirlo todo el tiempo)
   let CURRENT_PIN = localStorage.getItem('manzu_pin') || '1234';
   localStorage.setItem('manzu_pin', CURRENT_PIN);
 
@@ -659,36 +652,45 @@
   }
 
   function minToTime(m) {
+    if (m >= 24 * 60) return '00:00';
     const h = Math.floor(m / 60).toString().padStart(2, '0');
     const min = (m % 60).toString().padStart(2, '0');
     return `${h}:${min}`;
   }
 
-  // Calcula huecos libres entre apertura y cierre
+  // Calcula huecos libres por bloques (08:00 a 12:00 y 14:00 a 00:00) con turnos de 1 hora
   function getAvailableRanges(dateIso) {
-    const apertura = state.config.hora_apertura || '09:00';
-    const cierre = state.config.hora_cierre || '21:00';
-    const minDur = Number(state.config.duracion_default) || 30;
-
-    let current = timeToMin(apertura);
-    const end = timeToMin(cierre);
+    const blocks = [
+      { start: 8 * 60, end: 12 * 60 },
+      { start: 14 * 60, end: 24 * 60 }
+    ];
+    const minDur = 60;
 
     const turnos = state.turnos
       .filter(t => t.fecha === dateIso && t.estado !== 'CANCELADO')
       .sort((a, b) => a.hora.localeCompare(b.hora));
 
     const ranges = [];
-    for (const t of turnos) {
-      const tStart = timeToMin(t.hora);
-      const tEnd = tStart + (Number(t.duracion) || minDur);
-      if (tStart > current && (tStart - current) >= minDur) {
-        ranges.push(`${minToTime(current)} a ${minToTime(tStart)}`);
-      }
-      if (tEnd > current) current = tEnd;
-    }
 
-    if (end > current && (end - current) >= minDur) {
-      ranges.push(`${minToTime(current)} a ${minToTime(end)}`);
+    for (const block of blocks) {
+      let current = block.start;
+      const end = block.end;
+
+      for (const t of turnos) {
+        const tStart = timeToMin(t.hora);
+        const tEnd = tStart + (Number(t.duracion) || minDur);
+
+        if (tEnd > current && tStart < end) {
+          if (tStart > current && (tStart - current) >= minDur) {
+            ranges.push(`${minToTime(current)} a ${minToTime(tStart)}`);
+          }
+          current = Math.max(current, tEnd);
+        }
+      }
+
+      if (end > current && (end - current) >= minDur) {
+        ranges.push(`${minToTime(current)} a ${minToTime(end)}`);
+      }
     }
 
     return ranges;
@@ -704,8 +706,7 @@
 
   function shareAvailableWA(dateIso) {
     const text = buildAvailableText(dateIso);
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank');
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   }
 
   function copyAvailableText(dateIso) {
@@ -748,7 +749,6 @@
     `;
   }
 
-  // Versión compatible con Safari/iOS y redirecciones de Google Apps Script
   async function apiCall(action, payload = {}) {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -1139,7 +1139,7 @@
     document.getElementById('sRow').value = '';
     document.getElementById('sNombre').value = '';
     document.getElementById('sPrecio').value = '';
-    document.getElementById('sDuracion').value = '30';
+    document.getElementById('sDuracion').value = '60';
     document.getElementById('sActivo').value = 'SI';
     document.getElementById('servicioModal').classList.add('open');
   }
@@ -1161,7 +1161,7 @@
       row: document.getElementById('sRow').value ? Number(document.getElementById('sRow').value) : null,
       nombre: document.getElementById('sNombre').value.trim(),
       precio: Number(document.getElementById('sPrecio').value) || 0,
-      duracion: Number(document.getElementById('sDuracion').value) || 30,
+      duracion: Number(document.getElementById('sDuracion').value) || 60,
       activo: document.getElementById('sActivo').value === 'SI'
     };
     if (!payload.nombre) return toast('Ingresá el nombre del servicio.');
@@ -1218,9 +1218,9 @@
   }
 
   function loadConfigUI() {
-    document.getElementById('cfgApertura').value = state.config.hora_apertura || '09:00';
-    document.getElementById('cfgCierre').value = state.config.hora_cierre || '21:00';
-    document.getElementById('cfgDuracion').value = state.config.duracion_default || '30';
+    document.getElementById('cfgApertura').value = state.config.hora_apertura || '08:00';
+    document.getElementById('cfgCierre').value = state.config.hora_cierre || '23:59';
+    document.getElementById('cfgDuracion').value = state.config.duracion_default || '60';
     const activeDays = String(state.config.dias_laborales || '1,2,3,4,5,6').split(',');
     document.getElementById('daysGrid').innerHTML = DAY_NAMES.map((d, i) => `
       <div class="day-chip ${activeDays.includes(String(i)) ? 'active' : ''}" data-day="${i}" onclick="this.classList.toggle('active')">${d}</div>
