@@ -395,9 +395,9 @@
   <!-- INICIO -->
   <section id="view-inicio" class="view active">
     <div class="greeting">
-      Hola, Guada ❤️
+      <span id="guadaGreeting">Buen día, jefe ❤️</span>
       <small id="homeDateText">Tu agenda del día</small>
-      <small style="display:block;margin-top:8px;font-size:14px;opacity:.85">¿Hoy también vas a hablar de mí? 😏</small>
+      <small id="guadaMessage" style="display:block;margin-top:8px;font-size:14px;opacity:.85">Soy Guada, tu secretaria 😘</small>
     </div>
 
     <div id="homeAvailableCard"></div>
@@ -1345,6 +1345,26 @@
 
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+  function saludoGuada() {
+    const hora = Number(new Intl.DateTimeFormat('es-AR', {timeZone:'America/Argentina/Buenos_Aires', hour:'2-digit', hourCycle:'h23'}).format(new Date()));
+    const saludo = hora < 12 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches';
+    const frases = [
+      'Soy Guada, tu secretaria 😘',
+      '¿Me extrañás o estás muy ocupado? ❤️',
+      'Te organicé los turnos, como siempre 😌',
+      '¿Y si después hablamos de nosotros? 🥺',
+      'No te olvides de almorzar, che ❤️',
+      '¿Todavía te acordás de mí? 😏',
+      'Te dejé la agenda lista, jefe 💕',
+      'Hoy te toca trabajar y extrañarme 😘',
+      '¿Me vas a dar un turnito a mí? 😏',
+      'Tu secretaria favorita te saluda ❤️',
+      '¿Cuándo me vas a invitar a tomar unos mates? 🧉'
+    ];
+    document.getElementById('guadaGreeting').textContent = saludo + ', jefe ❤️';
+    document.getElementById('guadaMessage').textContent = frases[Math.floor(Math.random() * frases.length)];
+  }
+  window.addEventListener('load', saludoGuada);
   window.addEventListener('load', initApp);
 </script>
 </body>
