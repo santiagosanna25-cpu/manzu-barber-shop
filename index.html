@@ -112,6 +112,45 @@
     .greeting { margin: 4px 0 14px 0; font-size: 20px; font-weight: 700; }
     .greeting small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
 
+    /* Tarjeta de turnos disponibles para estado de WhatsApp */
+    .avail-card {
+      background: linear-gradient(135deg, #211D17 0%, #1C1A17 100%);
+      border: 1px solid rgba(212, 168, 67, 0.45);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .avail-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slots-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .slot-chip {
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 168, 67, 0.35);
+      color: var(--gold);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .avail-actions {
+      display: flex;
+      gap: 8px;
+    }
+
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
     .stat-card.full {
@@ -174,7 +213,7 @@
     }
     .btn-sm.done { background: var(--green-bg); color: var(--green); border-color: transparent; }
     .btn-sm.cancel { background: var(--red-bg); color: var(--red); border-color: transparent; }
-    .btn-sm.wa { background: rgba(37, 211, 102, 0.14); color: #25D366; border-color: transparent; }
+    .btn-sm.wa { background: rgba(37, 211, 102, 0.16); color: #25D366; border-color: transparent; }
 
     .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
     .date-bar input[type="date"] {
@@ -320,6 +359,9 @@
       <small id="homeDateText">Resumen del día</small>
     </div>
 
+    <!-- Turnos disponibles del día (para publicar en estado) -->
+    <div id="homeAvailableCard"></div>
+
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Total turnos</div>
@@ -359,6 +401,7 @@
       <input type="date" id="agendaDateInput" onchange="renderAgenda()">
       <button class="btn-sm" style="flex:0 0 44px;padding:10px;" onclick="shiftAgendaDate(1)">▶</button>
     </div>
+    <div id="agendaAvailableCard"></div>
     <div id="agendaTurnosList"></div>
   </section>
 
@@ -610,6 +653,101 @@
     return `${p[2]}/${p[1]}/${p[0]}`;
   }
 
+  function timeToMin(hhmm) {
+    const parts = String(hhmm || '00:00').split(':');
+    return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  }
+
+  function minToTime(m) {
+    const h = Math.floor(m / 60).toString().padStart(2, '0');
+    const min = (m % 60).toString().padStart(2, '0');
+    return `${h}:${min}`;
+  }
+
+  // Calcula huecos libres entre apertura y cierre
+  function getAvailableRanges(dateIso) {
+    const apertura = state.config.hora_apertura || '09:00';
+    const cierre = state.config.hora_cierre || '21:00';
+    const minDur = Number(state.config.duracion_default) || 30;
+
+    let current = timeToMin(apertura);
+    const end = timeToMin(cierre);
+
+    const turnos = state.turnos
+      .filter(t => t.fecha === dateIso && t.estado !== 'CANCELADO')
+      .sort((a, b) => a.hora.localeCompare(b.hora));
+
+    const ranges = [];
+    for (const t of turnos) {
+      const tStart = timeToMin(t.hora);
+      const tEnd = tStart + (Number(t.duracion) || minDur);
+      if (tStart > current && (tStart - current) >= minDur) {
+        ranges.push(`${minToTime(current)} a ${minToTime(tStart)}`);
+      }
+      if (tEnd > current) current = tEnd;
+    }
+
+    if (end > current && (end - current) >= minDur) {
+      ranges.push(`${minToTime(current)} a ${minToTime(end)}`);
+    }
+
+    return ranges;
+  }
+
+  function buildAvailableText(dateIso) {
+    const ranges = getAvailableRanges(dateIso);
+    const label = dateIso === state.today ? 'HOY' : formatDateShort(dateIso);
+    if (!ranges.length) return `Agenda completa para ${label} en MANZU BARBER SHOP. Consultame por próximos días.`;
+    const list = ranges.map(r => `• ${r}`).join('\n');
+    return `✂️ *MANZU BARBER SHOP*\nTurnos disponibles para *${label}*:\n\n${list}\n\nEscribime para reservar tu lugar.`;
+  }
+
+  function shareAvailableWA(dateIso) {
+    const text = buildAvailableText(dateIso);
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+  }
+
+  function copyAvailableText(dateIso) {
+    const text = buildAvailableText(dateIso);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => toast('Texto copiado para tu estado'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast('Texto copiado para tu estado');
+    }
+  }
+
+  function renderAvailableBox(containerId, dateIso) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const ranges = getAvailableRanges(dateIso);
+    const titleLabel = dateIso === state.today ? 'Turnos disponibles hoy' : `Disponibles · ${formatDateShort(dateIso)}`;
+
+    const chipsHtml = ranges.length
+      ? `<div class="slots-wrap">${ranges.map(r => `<span class="slot-chip">${r}</span>`).join('')}</div>`
+      : `<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Sin horarios libres disponibles para esta fecha.</div>`;
+
+    container.innerHTML = `
+      <div class="avail-card">
+        <div class="avail-title">
+          <span>✂ ${titleLabel}</span>
+          <span style="font-size:11px;color:var(--muted);font-weight:600;">${ranges.length} ${ranges.length === 1 ? 'franja' : 'franjas'}</span>
+        </div>
+        ${chipsHtml}
+        <div class="avail-actions">
+          <button class="btn-sm wa" onclick="shareAvailableWA('${dateIso}')">Compartir por WhatsApp</button>
+          <button class="btn-sm" onclick="copyAvailableText('${dateIso}')">Copiar texto</button>
+        </div>
+      </div>
+    `;
+  }
+
   // Versión compatible con Safari/iOS y redirecciones de Google Apps Script
   async function apiCall(action, payload = {}) {
     const res = await fetch(API_URL, {
@@ -725,6 +863,8 @@
   }
 
   function renderHome() {
+    renderAvailableBox('homeAvailableCard', state.today);
+
     const list = state.turnos.filter(t => t.fecha === state.today).sort((a, b) => a.hora.localeCompare(b.hora));
     document.getElementById('kpiTotal').textContent = list.length;
     document.getElementById('kpiPend').textContent = list.filter(t => t.estado === 'PENDIENTE').length;
@@ -748,6 +888,8 @@
 
   function renderAgenda() {
     const dateVal = document.getElementById('agendaDateInput').value;
+    if (dateVal) renderAvailableBox('agendaAvailableCard', dateVal);
+
     const list = state.turnos.filter(t => t.fecha === dateVal).sort((a, b) => a.hora.localeCompare(b.hora));
     document.getElementById('agendaTurnosList').innerHTML = list.length
       ? list.map(buildTurnoCard).join('')
@@ -1098,6 +1240,7 @@
     try {
       const res = await apiCall('saveConfig', cfg);
       state.config = res.config;
+      renderAll();
       toast('Configuración guardada');
     } catch (err) { toast(err.message); }
     finally { showLoader(false); }
