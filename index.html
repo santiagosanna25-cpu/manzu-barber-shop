@@ -695,7 +695,7 @@
   function buildTurnoCard(t) {
     const cleanPhone = String(t.telefono || '').replace(/\D/g, '');
     const waLink = cleanPhone
-      ? `https://wa.me/${cleanPhone.length <= 10 ? '549' + cleanPhone : cleanPhone}?text=${encodeURIComponent(`Hola ${t.cliente}, te recuerdo tu turno en MANZU BARBER SHOP el${formatDateShort(t.fecha)} a las ${t.hora} (${t.servicio}).`)}`
+      ? `https://wa.me/${cleanPhone.length <= 10 ? '549' + cleanPhone : cleanPhone}?text=${encodeURIComponent(`Hola ${t.cliente}, te recuerdo tu turno en MANZU BARBER SHOP el ${formatDateShort(t.fecha)} a las ${t.hora} (${t.servicio}).`)}`
       : '';
 
     return `
@@ -777,7 +777,7 @@
               <div style="font-size:11px;color:var(--muted);">${c.totalTurnos} turnos</div>
             </div>
           </div>
-          ${c.last ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Último: ${formatDateShort(c.last.fecha)} ·${c.last.servicio}</div>` : ''}
+          ${c.last ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Último: ${formatDateShort(c.last.fecha)} · ${c.last.servicio}</div>` : ''}
           <div style="margin-top:10px;">
             <button class="btn-sm" style="width:100%;" onclick="quickBookClient('${c.nombre.replace(/'/g,"\\'")}', '${c.telefono || ''}')">+ Nuevo turno rápido</button>
           </div>
@@ -854,4 +854,256 @@
       </div>
     `;
 
-    document.getElementById('gastosList').innerHTML = gastos
+    document.getElementById('gastosList').innerHTML = gastosMes.length
+      ? gastosMes.sort((a, b) => b.fecha.localeCompare(a.fecha)).map(g => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+          <div>
+            <div style="font-weight:700;">${g.concepto}</div>
+            <div style="font-size:12px;color:var(--muted);">${formatDateShort(g.fecha)} · ${g.categoria}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong style="color:var(--red);">- ${money(g.monto)}</strong>
+            <button class="btn-sm cancel" style="flex:0 0 auto;padding:5px 8px;" onclick="confirmDeleteGasto('${g.id}')">✕</button>
+          </div>
+        </div>
+      `).join('')
+      : '<div class="empty" style="padding:16px;">No hay gastos cargados este mes.</div>';
+  }
+
+  function populateServicioSelect() {
+    const sel = document.getElementById('tServicio');
+    sel.innerHTML = state.servicios.filter(s => s.activo).map(s =>
+      `<option value="${s.nombre}">${s.nombre} (${money(s.precio)} · ${s.duracion} min)</option>`
+    ).join('');
+  }
+
+  function populateClientesDatalist() {
+    document.getElementById('clientesDatalist').innerHTML = state.clientes.map(c => `<option value="${c.nombre}">`).join('');
+  }
+
+  function autoFillClientPhone() {
+    const name = document.getElementById('tCliente').value.trim().toLowerCase();
+    const match = state.clientes.find(c => c.nombre.toLowerCase() === name);
+    if (match && match.telefono && !document.getElementById('tTelefono').value) {
+      document.getElementById('tTelefono').value = match.telefono;
+    }
+  }
+
+  function onServicioChange() {
+    const srv = state.servicios.find(s => s.nombre === document.getElementById('tServicio').value);
+    if (srv) {
+      document.getElementById('tPrecio').value = srv.precio;
+      document.getElementById('tDuracion').value = srv.duracion;
+    }
+  }
+
+  function openTurnoModal() {
+    document.getElementById('turnoModalTitle').textContent = 'Nuevo turno';
+    document.getElementById('tId').value = '';
+    const activeView = document.querySelector('.view.active').id;
+    document.getElementById('tFecha').value = activeView === 'view-agenda'
+      ? document.getElementById('agendaDateInput').value : state.today;
+    document.getElementById('tHora').value = '10:00';
+    document.getElementById('tCliente').value = '';
+    document.getElementById('tTelefono').value = '';
+    document.getElementById('tNotas').value = '';
+    document.getElementById('tEstadoWrap').style.display = 'none';
+    document.getElementById('tEstado').value = 'PENDIENTE';
+    populateServicioSelect();
+    onServicioChange();
+    document.getElementById('turnoModal').classList.add('open');
+  }
+
+  function editTurno(id) {
+    const t = state.turnos.find(x => x.id === id);
+    if (!t) return;
+    document.getElementById('turnoModalTitle').textContent = 'Editar turno';
+    document.getElementById('tId').value = t.id;
+    document.getElementById('tFecha').value = t.fecha;
+    document.getElementById('tHora').value = t.hora;
+    document.getElementById('tCliente').value = t.cliente;
+    document.getElementById('tTelefono').value = t.telefono;
+    document.getElementById('tPrecio').value = t.precio;
+    document.getElementById('tDuracion').value = t.duracion;
+    document.getElementById('tNotas').value = t.notas;
+    document.getElementById('tEstadoWrap').style.display = 'block';
+    document.getElementById('tEstado').value = t.estado;
+    populateServicioSelect();
+    document.getElementById('tServicio').value = t.servicio;
+    document.getElementById('turnoModal').classList.add('open');
+  }
+
+  async function submitTurno(forzar) {
+    const payload = {
+      id: document.getElementById('tId').value || null,
+      fecha: document.getElementById('tFecha').value,
+      hora: document.getElementById('tHora').value,
+      cliente: document.getElementById('tCliente').value.trim(),
+      telefono: document.getElementById('tTelefono').value.trim(),
+      servicio: document.getElementById('tServicio').value,
+      precio: document.getElementById('tPrecio').value,
+      duracion: document.getElementById('tDuracion').value,
+      estado: document.getElementById('tEstado').value,
+      notas: document.getElementById('tNotas').value.trim(),
+      forzarSuperposicion: !!forzar
+    };
+    if (!payload.fecha || !payload.hora || !payload.cliente) return toast('Completa fecha, hora y cliente.');
+
+    showLoader(true);
+    try {
+      const res = await apiCall('saveTurno', payload);
+      if (!res.ok && res.overlap) {
+        showLoader(false);
+        if (confirm(res.message + '\n\n¿Deseas guardarlo igual?')) submitTurno(true);
+        return;
+      }
+      state.turnos = res.turnos;
+      state.clientes = res.clientes;
+      populateClientesDatalist();
+      closeModal('turnoModal');
+      renderAll();
+      toast('Turno guardado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  async function changeStatus(id, status) {
+    showLoader(true);
+    try {
+      const res = await apiCall('updateTurnoStatus', { id, status });
+      state.turnos = res.turnos;
+      renderAll();
+      toast('Estado actualizado a ' + status);
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  async function confirmDeleteTurno(id) {
+    if (!confirm('¿Eliminar este turno definitivamente?')) return;
+    showLoader(true);
+    try {
+      const res = await apiCall('deleteTurno', { id });
+      state.turnos = res.turnos;
+      renderAll();
+      toast('Turno eliminado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  function openServicioModal() {
+    document.getElementById('servicioModalTitle').textContent = 'Nuevo servicio';
+    document.getElementById('sRow').value = '';
+    document.getElementById('sNombre').value = '';
+    document.getElementById('sPrecio').value = '';
+    document.getElementById('sDuracion').value = '30';
+    document.getElementById('sActivo').value = 'SI';
+    document.getElementById('servicioModal').classList.add('open');
+  }
+
+  function editServicio(row) {
+    const s = state.servicios.find(x => x.row === row);
+    if (!s) return;
+    document.getElementById('servicioModalTitle').textContent = 'Editar servicio';
+    document.getElementById('sRow').value = s.row;
+    document.getElementById('sNombre').value = s.nombre;
+    document.getElementById('sPrecio').value = s.precio;
+    document.getElementById('sDuracion').value = s.duracion;
+    document.getElementById('sActivo').value = s.activo ? 'SI' : 'NO';
+    document.getElementById('servicioModal').classList.add('open');
+  }
+
+  async function submitServicio() {
+    const payload = {
+      row: document.getElementById('sRow').value ? Number(document.getElementById('sRow').value) : null,
+      nombre: document.getElementById('sNombre').value.trim(),
+      precio: Number(document.getElementById('sPrecio').value) || 0,
+      duracion: Number(document.getElementById('sDuracion').value) || 30,
+      activo: document.getElementById('sActivo').value === 'SI'
+    };
+    if (!payload.nombre) return toast('Ingresá el nombre del servicio.');
+    showLoader(true);
+    try {
+      const res = await apiCall('saveServicio', payload);
+      state.servicios = res.servicios;
+      populateServicioSelect();
+      renderServicios();
+      closeModal('servicioModal');
+      toast('Servicio guardado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  function openGastoModal() {
+    document.getElementById('gFecha').value = state.today;
+    document.getElementById('gMonto').value = '';
+    document.getElementById('gConcepto').value = '';
+    document.getElementById('gNotas').value = '';
+    document.getElementById('gastoModal').classList.add('open');
+  }
+
+  async function submitGasto() {
+    const payload = {
+      fecha: document.getElementById('gFecha').value,
+      monto: Number(document.getElementById('gMonto').value) || 0,
+      concepto: document.getElementById('gConcepto').value.trim(),
+      categoria: document.getElementById('gCategoria').value,
+      notas: document.getElementById('gNotas').value.trim()
+    };
+    if (!payload.concepto || !payload.monto) return toast('Completa concepto y monto.');
+    showLoader(true);
+    try {
+      const res = await apiCall('saveGasto', payload);
+      state.gastos = res.gastos;
+      closeModal('gastoModal');
+      renderStats();
+      toast('Gasto registrado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  async function confirmDeleteGasto(id) {
+    if (!confirm('¿Eliminar este gasto?')) return;
+    showLoader(true);
+    try {
+      const res = await apiCall('deleteGasto', { id });
+      state.gastos = res.gastos;
+      renderStats();
+      toast('Gasto eliminado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  function loadConfigUI() {
+    document.getElementById('cfgApertura').value = state.config.hora_apertura || '09:00';
+    document.getElementById('cfgCierre').value = state.config.hora_cierre || '21:00';
+    document.getElementById('cfgDuracion').value = state.config.duracion_default || '30';
+    const activeDays = String(state.config.dias_laborales || '1,2,3,4,5,6').split(',');
+    document.getElementById('daysGrid').innerHTML = DAY_NAMES.map((d, i) => `
+      <div class="day-chip ${activeDays.includes(String(i)) ? 'active' : ''}" data-day="${i}" onclick="this.classList.toggle('active')">${d}</div>
+    `).join('');
+  }
+
+  async function saveSettings() {
+    const days = [...document.querySelectorAll('#daysGrid .day-chip.active')].map(el => el.dataset.day).join(',');
+    const cfg = {
+      negocio_nombre: 'MANZU BARBER SHOP',
+      hora_apertura: document.getElementById('cfgApertura').value,
+      hora_cierre: document.getElementById('cfgCierre').value,
+      duracion_default: document.getElementById('cfgDuracion').value,
+      dias_laborales: days
+    };
+    showLoader(true);
+    try {
+      const res = await apiCall('saveConfig', cfg);
+      state.config = res.config;
+      toast('Configuración guardada');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  window.addEventListener('load', initApp);
+</script>
+</body>
+</html>
