@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>MANZU BARBER SHOP</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#11100E">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,46 +27,68 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    /* Fix del recuadro blanco al deslizar */
+    html {
+      background-color: var(--bg);
+      overscroll-behavior-y: none;
+      height: 100%;
+    }
+
     body {
       margin: 0;
-      padding: 0 0 88px 0;
+      padding: 0 0 calc(96px + env(safe-area-inset-bottom)) 0;
       background-color: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       font-size: 15px;
       line-height: 1.4;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+    }
+
+    /* Pantalla PIN */
+    #pinScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #pinScreen h1 { color: var(--gold); letter-spacing: 2px; margin: 0 0 6px 0; font-size: 22px; }
+    #pinScreen p { color: var(--muted); font-size: 14px; margin: 0 0 20px 0; }
+    #pinInput {
+      width: 180px;
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(17, 16, 14, 0.94);
+      background: rgba(17, 16, 14, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      letter-spacing: 1.6px;
-      color: var(--gold);
-      font-weight: 800;
-    }
-
-    .brand span {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { margin: 0; font-size: 17px; letter-spacing: 1.6px; color: var(--gold); font-weight: 800; }
+    .brand span { font-size: 12px; color: var(--muted); }
 
     .date-badge {
       background: var(--surface);
@@ -77,11 +99,7 @@
       font-size: 12px;
     }
 
-    main {
-      padding: 14px 16px;
-      max-width: 640px;
-      margin: 0 auto;
-    }
+    main { padding: 14px 16px; max-width: 640px; margin: 0 auto; }
 
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.2s ease; }
@@ -91,35 +109,11 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .greeting {
-      margin: 4px 0 14px 0;
-      font-size: 20px;
-      font-weight: 700;
-    }
+    .greeting { margin: 4px 0 14px 0; font-size: 20px; font-weight: 700; }
+    .greeting small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
 
-    .greeting small {
-      display: block;
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Tarjetas de resumen */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
     .stat-card.full {
       grid-column: span 2;
       background: linear-gradient(135deg, #211D17 0%, #1C1A17 100%);
@@ -129,41 +123,16 @@
       align-items: center;
     }
 
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .stat-value {
-      font-size: 24px;
-      font-weight: 800;
-      margin-top: 4px;
-    }
-
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
     .stat-card.full .stat-value { color: var(--gold); font-size: 28px; margin-top: 0; }
     .stat-pending .stat-value { color: var(--yellow); }
     .stat-done .stat-value { color: var(--green); }
     .stat-cancel .stat-value { color: var(--red); }
 
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 18px 0 10px 0;
-    }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px 0; }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 0.6px; text-transform: uppercase; margin: 0; }
 
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      margin: 0;
-    }
-
-    /* Tarjetas de turnos */
     .turno-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -172,57 +141,23 @@
       margin-bottom: 12px;
       border-left: 4px solid var(--yellow);
     }
-
     .turno-card.ATENDIDO { border-left-color: var(--green); }
     .turno-card.CANCELADO { border-left-color: var(--red); opacity: 0.8; }
 
-    .turno-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .turno-time {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold);
-      min-width: 58px;
-    }
-
+    .turno-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .turno-time { font-size: 18px; font-weight: 800; color: var(--gold); min-width: 58px; }
     .turno-main { flex: 1; }
     .turno-client { font-size: 16px; font-weight: 700; }
     .turno-service { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .turno-price { font-weight: 700; font-size: 15px; color: var(--text); text-align: right; }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 6px;
-    }
-
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; margin-top: 6px; }
     .badge.PENDIENTE { background: var(--yellow-bg); color: var(--yellow); }
     .badge.ATENDIDO { background: var(--green-bg); color: var(--green); }
     .badge.CANCELADO { background: var(--red-bg); color: var(--red); }
 
-    .turno-notes {
-      margin-top: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--bg);
-      padding: 7px 10px;
-      border-radius: 8px;
-    }
-
-    .turno-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
+    .turno-notes { margin-top: 8px; font-size: 12px; color: var(--muted); background: var(--bg); padding: 7px 10px; border-radius: 8px; }
+    .turno-actions { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
 
     .btn-sm {
       border: 1px solid var(--border);
@@ -237,97 +172,37 @@
       text-align: center;
       min-width: 68px;
     }
-
     .btn-sm.done { background: var(--green-bg); color: var(--green); border-color: transparent; }
     .btn-sm.cancel { background: var(--red-bg); color: var(--red); border-color: transparent; }
     .btn-sm.wa { background: rgba(37, 211, 102, 0.14); color: #25D366; border-color: transparent; }
 
-    /* Selector de fecha */
-    .date-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
+    .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
     .date-bar input[type="date"] {
-      flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 15px;
+      flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; font-size: 15px;
     }
 
-    /* Buscador y tarjetas generales */
     .input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 15px;
-      font-family: inherit;
-      outline: none;
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 12px; font-size: 15px; font-family: inherit; outline: none;
     }
+    .input:focus, select:focus, textarea:focus { border-color: var(--gold); }
 
-    .input:focus, select:focus, textarea:focus {
-      border-color: var(--gold);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
 
     .btn-primary {
-      width: 100%;
-      background: var(--gold);
-      color: #11100E;
-      border: none;
-      border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      width: 100%;
-      background: var(--surface-elev);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; background: var(--gold); color: #11100E; border: none; border-radius: 12px;
+      padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
     }
 
     .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    /* Botón flotante + */
     .fab {
       position: fixed;
       right: 18px;
-      bottom: 82px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
       width: 58px;
       height: 58px;
       border-radius: 50%;
@@ -344,167 +219,90 @@
       z-index: 30;
     }
 
-    /* Barra de navegación inferior */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 68px;
+      height: calc(68px + env(safe-area-inset-bottom));
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      align-items: center;
+      align-items: flex-start;
+      padding-top: 8px;
       z-index: 40;
-      padding-bottom: env(safe-area-inset-bottom);
     }
 
     .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 6px 10px;
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; cursor: pointer; padding: 6px 10px;
     }
-
     .nav-btn.active { color: var(--gold); }
     .nav-icon { font-size: 19px; }
 
-    /* Modal */
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      z-index: 100;
-      align-items: flex-end;
-      justify-content: center;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      z-index: 100; align-items: flex-end; justify-content: center;
     }
-
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      width: 100%;
-      max-width: 640px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      border: 1px solid var(--border);
-      padding: 18px 16px 26px 16px;
+      width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px;
+      border: 1px solid var(--border); padding: 18px 16px calc(26px + env(safe-area-inset-bottom)) 16px;
     }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h2 {
-      margin: 0;
-      font-size: 18px;
-      color: var(--gold);
-    }
-
-    .close-btn {
-      background: var(--surface-elev);
-      border: none;
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h2 { margin: 0; font-size: 18px; color: var(--gold); }
+    .close-btn { background: var(--surface-elev); border: none; color: var(--text); width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; }
 
     .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 28px 14px;
-      font-size: 14px;
-      background: var(--surface);
-      border-radius: 16px;
-      border: 1px dashed var(--border);
+      text-align: center; color: var(--muted); padding: 24px 14px; font-size: 14px;
+      background: var(--surface); border-radius: 16px; border: 1px dashed var(--border);
     }
 
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
+    .days-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .day-chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 12px;
-      text-align: center;
-      cursor: pointer;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; padding: 8px 4px; font-size: 12px; text-align: center; cursor: pointer;
     }
+    .day-chip.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); font-weight: 700; }
 
-    .day-chip.active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: 700;
+    .balance-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px;
     }
+    .balance-row:last-child { border-bottom: none; padding-top: 12px; }
 
-    /* Toast */
     #toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #2B2721;
-      border: 1px solid var(--gold);
-      color: var(--text);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 200;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      background: #2B2721; border: 1px solid var(--gold); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      z-index: 600; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
 
     #loader {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 16, 14, 0.72);
-      z-index: 300;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 10px;
-      color: var(--gold);
-      font-weight: 700;
+      position: fixed; inset: 0; background: rgba(17, 16, 14, 0.78);
+      z-index: 700; display: none; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px; color: var(--gold); font-weight: 700;
     }
-
     .spinner {
-      width: 34px;
-      height: 34px;
-      border: 3px solid var(--border);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      width: 34px; height: 34px; border: 3px solid var(--border);
+      border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite;
     }
-
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
+
+<!-- Pantalla de PIN -->
+<div id="pinScreen">
+  <h1>MANZU BARBER SHOP</h1>
+  <p>Ingresá tu PIN de acceso</p>
+  <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="••••">
+  <button class="btn-primary" style="width:180px;" onclick="unlockApp()">Ingresar</button>
+</div>
 
 <header>
   <div class="brand">
@@ -515,7 +313,7 @@
 </header>
 
 <main>
-  <!-- INICIO / DASHBOARD -->
+  <!-- INICIO -->
   <section id="view-inicio" class="view active">
     <div class="greeting">
       Hola, barbero.
@@ -540,9 +338,7 @@
         <div class="stat-value" id="kpiCanc">0</div>
       </div>
       <div class="stat-card full">
-        <div>
-          <div class="stat-label">Recaudado hoy (Atendidos)</div>
-        </div>
+        <div><div class="stat-label">Recaudado hoy (Atendidos)</div></div>
         <div class="stat-value" id="kpiMoney">$0</div>
       </div>
     </div>
@@ -586,13 +382,20 @@
     <div id="serviciosList"></div>
   </section>
 
-  <!-- AJUSTES / ESTADÍSTICAS -->
+  <!-- AJUSTES / BALANCE -->
   <section id="view-ajustes" class="view">
     <div class="section-header" style="margin-top:0;">
-      <h2 class="section-title">Resumen mensual</h2>
+      <h2 class="section-title">Resumen y balance</h2>
       <input type="month" id="statsMonth" class="input" style="width:auto;padding:6px 10px;font-size:13px;" onchange="renderStats()">
     </div>
     <div class="card" id="monthlyStatsCard"></div>
+
+    <div class="section-header">
+      <h2 class="section-title">Balance del mes</h2>
+      <button class="btn-sm" style="flex:0 0 auto;background:var(--gold);color:#111;border:none;" onclick="openGastoModal()">+ Gasto</button>
+    </div>
+    <div class="card" id="balanceCard"></div>
+    <div id="gastosList"></div>
 
     <div class="section-header">
       <h2 class="section-title">Horarios laborales</h2>
@@ -618,13 +421,12 @@
       </div>
       <button class="btn-primary" onclick="saveSettings()">Guardar configuración</button>
     </div>
+    <button class="btn-sm cancel" style="width:100%;margin-top:6px;padding:12px;" onclick="logoutPin()">Cerrar sesión (PIN)</button>
   </section>
 </main>
 
-<!-- Botón flotante + -->
 <button class="fab" onclick="openTurnoModal()" aria-label="Nuevo turno">+</button>
 
-<!-- Navegación inferior -->
 <nav class="bottom-nav">
   <button class="nav-btn active" data-view="inicio" onclick="switchView('inicio', this)">
     <span class="nav-icon">⌂</span>Inicio
@@ -639,7 +441,7 @@
     <span class="nav-icon">✂</span>Servicios
   </button>
   <button class="nav-btn" data-view="ajustes" onclick="switchView('ajustes', this)">
-    <span class="nav-icon">⚙</span>Ajustes
+    <span class="nav-icon">⚙</span>Balance
   </button>
 </nav>
 
@@ -733,18 +535,54 @@
   </div>
 </div>
 
+<!-- Modal Gasto -->
+<div class="modal-backdrop" id="gastoModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Registrar gasto</h2>
+      <button class="close-btn" onclick="closeModal('gastoModal')">×</button>
+    </div>
+    <div class="row-2">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="gFecha" class="input">
+      </div>
+      <div class="form-group">
+        <label>Monto ($)</label>
+        <input type="number" id="gMonto" class="input" min="0" placeholder="Ej: 15000">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Concepto</label>
+      <input type="text" id="gConcepto" class="input" placeholder="Ej: Alquiler, Navajas, Luz">
+    </div>
+    <div class="form-group">
+      <label>Categoría</label>
+      <select id="gCategoria">
+        <option value="Insumos">Insumos / Productos</option>
+        <option value="Alquiler">Alquiler</option>
+        <option value="Servicios">Luz / Agua / Internet</option>
+        <option value="Herramientas">Herramientas</option>
+        <option value="General">General</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Notas</label>
+      <input type="text" id="gNotas" class="input" placeholder="Opcional">
+    </div>
+    <button class="btn-primary" onclick="submitGasto()">Guardar gasto</button>
+  </div>
+</div>
+
 <div id="toast"></div>
-<div id="loader"><div class="spinner"></div><span>Cargando...</span></div>
+<div id="loader"><div class="spinner"></div><span>Sincronizando...</span></div>
 
 <script>
-  const state = {
-    today: '',
-    turnos: [],
-    servicios: [],
-    clientes: [],
-    config: {}
-  };
+  // PEGA AQUÍ LA URL DE TU WEB APP DE GOOGLE APPS SCRIPT
+  const API_URL = 'PEGA_AQUI_TU_URL_DE_WEB_APP';
 
+  let CURRENT_PIN = localStorage.getItem('manzu_pin') || '';
+  const state = { today: '', turnos: [], servicios: [], clientes: [], gastos: [], config: {} };
   const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
   function money(n) {
@@ -769,32 +607,73 @@
     return `${p[2]}/${p[1]}/${p[0]}`;
   }
 
-  function initApp() {
+  async function apiCall(action, payload = {}) {
+    if (!API_URL || API_URL.includes('PEGA_AQUI')) {
+      throw new Error('Falta configurar API_URL en index.html');
+    }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pin: CURRENT_PIN, action, payload })
+    });
+    const json = await res.json();
+    if (!json.ok && json.error) {
+      if (json.error === 'PIN incorrecto') {
+        localStorage.removeItem('manzu_pin');
+        CURRENT_PIN = '';
+        document.getElementById('pinScreen').style.display = 'flex';
+      }
+      throw new Error(json.error);
+    }
+    return json;
+  }
+
+  function unlockApp() {
+    const pin = document.getElementById('pinInput').value.trim();
+    if (!pin) return toast('Ingresá el PIN.');
+    CURRENT_PIN = pin;
+    localStorage.setItem('manzu_pin', pin);
+    initApp();
+  }
+
+  function logoutPin() {
+    localStorage.removeItem('manzu_pin');
+    CURRENT_PIN = '';
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinScreen').style.display = 'flex';
+  }
+
+  async function initApp() {
+    if (!CURRENT_PIN) {
+      document.getElementById('pinScreen').style.display = 'flex';
+      return;
+    }
     showLoader(true);
-    google.script.run
-      .withSuccessHandler(data => {
-        showLoader(false);
-        state.today = data.today;
-        state.turnos = data.turnos || [];
-        state.servicios = data.servicios || [];
-        state.clientes = data.clientes || [];
-        state.config = data.config || {};
+    try {
+      const res = await apiCall('getInitialData');
+      document.getElementById('pinScreen').style.display = 'none';
+      const data = res.data;
+      state.today = data.today;
+      state.turnos = data.turnos || [];
+      state.servicios = data.servicios || [];
+      state.clientes = data.clientes || [];
+      state.gastos = data.gastos || [];
+      state.config = data.config || {};
 
-        document.getElementById('todayBadge').textContent = formatDateShort(state.today);
-        document.getElementById('homeDateText').textContent = `Hoy · ${formatDateShort(state.today)}`;
-        document.getElementById('agendaDateInput').value = state.today;
-        document.getElementById('statsMonth').value = state.today.slice(0, 7);
+      document.getElementById('todayBadge').textContent = formatDateShort(state.today);
+      document.getElementById('homeDateText').textContent = `Hoy · ${formatDateShort(state.today)}`;
+      document.getElementById('agendaDateInput').value = state.today;
+      document.getElementById('statsMonth').value = state.today.slice(0, 7);
 
-        populateServicioSelect();
-        populateClientesDatalist();
-        loadConfigUI();
-        renderAll();
-      })
-      .withFailureHandler(err => {
-        showLoader(false);
-        toast('Error al cargar: ' + err.message);
-      })
-      .getInitialData();
+      populateServicioSelect();
+      populateClientesDatalist();
+      loadConfigUI();
+      renderAll();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      showLoader(false);
+    }
   }
 
   function renderAll() {
@@ -844,26 +723,15 @@
   }
 
   function renderHome() {
-    const list = state.turnos
-      .filter(t => t.fecha === state.today)
-      .sort((a, b) => a.hora.localeCompare(b.hora));
-
-    const total = list.length;
-    const pend = list.filter(t => t.estado === 'PENDIENTE').length;
-    const atend = list.filter(t => t.estado === 'ATENDIDO').length;
-    const canc = list.filter(t => t.estado === 'CANCELADO').length;
-    const recaudado = list
-      .filter(t => t.estado === 'ATENDIDO')
-      .reduce((acc, t) => acc + (Number(t.precio) || 0), 0);
-
-    document.getElementById('kpiTotal').textContent = total;
-    document.getElementById('kpiPend').textContent = pend;
-    document.getElementById('kpiAtend').textContent = atend;
-    document.getElementById('kpiCanc').textContent = canc;
+    const list = state.turnos.filter(t => t.fecha === state.today).sort((a, b) => a.hora.localeCompare(b.hora));
+    document.getElementById('kpiTotal').textContent = list.length;
+    document.getElementById('kpiPend').textContent = list.filter(t => t.estado === 'PENDIENTE').length;
+    document.getElementById('kpiAtend').textContent = list.filter(t => t.estado === 'ATENDIDO').length;
+    document.getElementById('kpiCanc').textContent = list.filter(t => t.estado === 'CANCELADO').length;
+    const recaudado = list.filter(t => t.estado === 'ATENDIDO').reduce((a, t) => a + (Number(t.precio) || 0), 0);
     document.getElementById('kpiMoney').textContent = money(recaudado);
 
-    const container = document.getElementById('homeTurnosList');
-    container.innerHTML = list.length
+    document.getElementById('homeTurnosList').innerHTML = list.length
       ? list.map(buildTurnoCard).join('')
       : '<div class="empty">No hay turnos agendados para hoy.<br>Tocá el botón + para agregar uno.</div>';
   }
@@ -878,56 +746,44 @@
 
   function renderAgenda() {
     const dateVal = document.getElementById('agendaDateInput').value;
-    const list = state.turnos
-      .filter(t => t.fecha === dateVal)
-      .sort((a, b) => a.hora.localeCompare(b.hora));
-
-    const container = document.getElementById('agendaTurnosList');
-    container.innerHTML = list.length
+    const list = state.turnos.filter(t => t.fecha === dateVal).sort((a, b) => a.hora.localeCompare(b.hora));
+    document.getElementById('agendaTurnosList').innerHTML = list.length
       ? list.map(buildTurnoCard).join('')
       : `<div class="empty">No hay turnos para el ${formatDateShort(dateVal)}.</div>`;
   }
 
   function renderClientes() {
     const q = (document.getElementById('clienteSearch').value || '').trim().toLowerCase();
-    const container = document.getElementById('clientesList');
-
     const enriched = state.clientes.map(c => {
       const his = state.turnos.filter(t =>
         t.cliente.toLowerCase() === c.nombre.toLowerCase() ||
         (c.telefono && t.telefono && String(t.telefono).replace(/\D/g,'') === String(c.telefono).replace(/\D/g,''))
       );
-      const attended = his.filter(t => t.estado === 'ATENDIDO');
-      const spent = attended.reduce((acc, t) => acc + (Number(t.precio) || 0), 0);
+      const spent = his.filter(t => t.estado === 'ATENDIDO').reduce((a, t) => a + (Number(t.precio) || 0), 0);
       const last = his.sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
       return { ...c, totalTurnos: his.length, spent, last };
-    }).filter(c =>
-      !q || c.nombre.toLowerCase().includes(q) || String(c.telefono || '').toLowerCase().includes(q)
-    );
+    }).filter(c => !q || c.nombre.toLowerCase().includes(q) || String(c.telefono || '').toLowerCase().includes(q));
 
-    if (!enriched.length) {
-      container.innerHTML = '<div class="empty">No se encontraron clientes.</div>';
-      return;
-    }
-
-    container.innerHTML = enriched.map(c => `
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:16px;font-weight:700;">${c.nombre}</div>
-            <div style="font-size:13px;color:var(--muted);">${c.telefono || 'Sin teléfono'}</div>
+    document.getElementById('clientesList').innerHTML = enriched.length
+      ? enriched.map(c => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:16px;font-weight:700;">${c.nombre}</div>
+              <div style="font-size:13px;color:var(--muted);">${c.telefono || 'Sin teléfono'}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="color:var(--gold);font-weight:800;">${money(c.spent)}</div>
+              <div style="font-size:11px;color:var(--muted);">${c.totalTurnos} turnos</div>
+            </div>
           </div>
-          <div style="text-align:right;">
-            <div style="color:var(--gold);font-weight:800;">${money(c.spent)}</div>
-            <div style="font-size:11px;color:var(--muted);">${c.totalTurnos} turnos</div>
+          ${c.last ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Último: ${formatDateShort(c.last.fecha)} · ${c.last.servicio}</div>` : ''}
+          <div style="margin-top:10px;">
+            <button class="btn-sm" style="width:100%;" onclick="quickBookClient('${c.nombre.replace(/'/g,"\\'")}', '${c.telefono || ''}')">+ Nuevo turno rápido</button>
           </div>
         </div>
-        ${c.last ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">Último: ${formatDateShort(c.last.fecha)} · ${c.last.servicio}</div>` : ''}
-        <div style="margin-top:10px;">
-          <button class="btn-sm" style="width:100%;" onclick="quickBookClient('${c.nombre.replace(/'/g,"\\'")}', '${c.telefono || ''}')">+ Nuevo turno rápido</button>
-        </div>
-      </div>
-    `).join('');
+      `).join('')
+      : '<div class="empty">No se encontraron clientes.</div>';
   }
 
   function quickBookClient(nombre, telefono) {
@@ -937,30 +793,31 @@
   }
 
   function renderServicios() {
-    const container = document.getElementById('serviciosList');
-    if (!state.servicios.length) {
-      container.innerHTML = '<div class="empty">Sin servicios cargados.</div>';
-      return;
-    }
-    container.innerHTML = state.servicios.map(s => `
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;opacity:${s.activo ? 1 : 0.55};">
-        <div>
-          <div style="font-size:16px;font-weight:700;">${s.nombre} ${s.activo ? '' : '<span class="badge CANCELADO">Inactivo</span>'}</div>
-          <div style="font-size:13px;color:var(--muted);">${s.duracion} min</div>
+    document.getElementById('serviciosList').innerHTML = state.servicios.length
+      ? state.servicios.map(s => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;opacity:${s.activo ? 1 : 0.55};">
+          <div>
+            <div style="font-size:16px;font-weight:700;">${s.nombre} ${s.activo ? '' : '<span class="badge CANCELADO">Inactivo</span>'}</div>
+            <div style="font-size:13px;color:var(--muted);">${s.duracion} min</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="font-size:16px;font-weight:800;color:var(--gold);">${money(s.precio)}</div>
+            <button class="btn-sm" style="flex:0 0 auto;" onclick="editServicio(${s.row})">Editar</button>
+          </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div style="font-size:16px;font-weight:800;color:var(--gold);">${money(s.precio)}</div>
-          <button class="btn-sm" style="flex:0 0 auto;" onclick="editServicio(${s.row})">Editar</button>
-        </div>
-      </div>
-    `).join('');
+      `).join('')
+      : '<div class="empty">Sin servicios cargados.</div>';
   }
 
   function renderStats() {
     const month = document.getElementById('statsMonth').value || state.today.slice(0, 7);
     const list = state.turnos.filter(t => String(t.fecha).startsWith(month));
     const atendidos = list.filter(t => t.estado === 'ATENDIDO');
-    const recaudacion = atendidos.reduce((acc, t) => acc + (Number(t.precio) || 0), 0);
+    const ingresos = atendidos.reduce((a, t) => a + (Number(t.precio) || 0), 0);
+
+    const gastosMes = state.gastos.filter(g => String(g.fecha).startsWith(month));
+    const totalGastos = gastosMes.reduce((a, g) => a + (Number(g.monto) || 0), 0);
+    const neto = ingresos - totalGastos;
 
     const srvCount = {};
     const cliCount = {};
@@ -968,7 +825,6 @@
       srvCount[t.servicio] = (srvCount[t.servicio] || 0) + 1;
       cliCount[t.cliente] = (cliCount[t.cliente] || 0) + 1;
     });
-
     const topSrv = Object.entries(srvCount).sort((a, b) => b[1] - a[1])[0];
     const topCli = Object.entries(cliCount).sort((a, b) => b[1] - a[1])[0];
 
@@ -977,26 +833,52 @@
         <div><div class="stat-label">Turnos del mes</div><div style="font-size:22px;font-weight:800;">${list.length}</div></div>
         <div><div class="stat-label">Atendidos</div><div style="font-size:22px;font-weight:800;color:var(--green);">${atendidos.length}</div></div>
       </div>
-      <div style="margin-bottom:10px;padding:10px;background:var(--bg);border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
-        <span class="stat-label">Recaudación mensual</span>
-        <span style="font-size:22px;font-weight:800;color:var(--gold);">${money(recaudacion)}</span>
-      </div>
       <div style="font-size:13px;color:var(--muted);">
         <div>🏆 Servicio más pedido: <strong style="color:var(--text);">${topSrv ? `${topSrv[0]} (${topSrv[1]})` : '—'}</strong></div>
         <div style="margin-top:4px;">⭐ Cliente más frecuente: <strong style="color:var(--text);">${topCli ? `${topCli[0]} (${topCli[1]})` : '—'}</strong></div>
       </div>
     `;
+
+    document.getElementById('balanceCard').innerHTML = `
+      <div class="balance-row">
+        <span style="color:var(--muted);">Ingresos (Atendidos)</span>
+        <strong style="color:var(--green);">${money(ingresos)}</strong>
+      </div>
+      <div class="balance-row">
+        <span style="color:var(--muted);">Gastos del mes</span>
+        <strong style="color:var(--red);">- ${money(totalGastos)}</strong>
+      </div>
+      <div class="balance-row">
+        <span style="font-weight:700;color:var(--gold);">GANANCIA NETA</span>
+        <strong style="font-size:22px;color:${neto >= 0 ? 'var(--gold)' : 'var(--red)'};">${money(neto)}</strong>
+      </div>
+    `;
+
+    document.getElementById('gastosList').innerHTML = gastosMes.length
+      ? gastosMes.sort((a, b) => b.fecha.localeCompare(a.fecha)).map(g => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;">
+          <div>
+            <div style="font-weight:700;">${g.concepto}</div>
+            <div style="font-size:12px;color:var(--muted);">${formatDateShort(g.fecha)} · ${g.categoria}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong style="color:var(--red);">- ${money(g.monto)}</strong>
+            <button class="btn-sm cancel" style="flex:0 0 auto;padding:5px 8px;" onclick="confirmDeleteGasto('${g.id}')">✕</button>
+          </div>
+        </div>
+      `).join('')
+      : '<div class="empty" style="padding:16px;">No hay gastos cargados este mes.</div>';
   }
 
   function populateServicioSelect() {
     const sel = document.getElementById('tServicio');
-    const active = state.servicios.filter(s => s.activo);
-    sel.innerHTML = active.map(s => `<option value="${s.nombre}">${s.nombre} (${money(s.precio)} · ${s.duracion} min)</option>`).join('');
+    sel.innerHTML = state.servicios.filter(s => s.activo).map(s =>
+      `<option value="${s.nombre}">${s.nombre} (${money(s.precio)} · ${s.duracion} min)</option>`
+    ).join('');
   }
 
   function populateClientesDatalist() {
-    const dl = document.getElementById('clientesDatalist');
-    dl.innerHTML = state.clientes.map(c => `<option value="${c.nombre}">`).join('');
+    document.getElementById('clientesDatalist').innerHTML = state.clientes.map(c => `<option value="${c.nombre}">`).join('');
   }
 
   function autoFillClientPhone() {
@@ -1008,8 +890,7 @@
   }
 
   function onServicioChange() {
-    const name = document.getElementById('tServicio').value;
-    const srv = state.servicios.find(s => s.nombre === name);
+    const srv = state.servicios.find(s => s.nombre === document.getElementById('tServicio').value);
     if (srv) {
       document.getElementById('tPrecio').value = srv.precio;
       document.getElementById('tDuracion').value = srv.duracion;
@@ -1021,8 +902,7 @@
     document.getElementById('tId').value = '';
     const activeView = document.querySelector('.view.active').id;
     document.getElementById('tFecha').value = activeView === 'view-agenda'
-      ? document.getElementById('agendaDateInput').value
-      : state.today;
+      ? document.getElementById('agendaDateInput').value : state.today;
     document.getElementById('tHora').value = '10:00';
     document.getElementById('tCliente').value = '';
     document.getElementById('tTelefono').value = '';
@@ -1053,7 +933,7 @@
     document.getElementById('turnoModal').classList.add('open');
   }
 
-  function submitTurno(forzar) {
+  async function submitTurno(forzar) {
     const payload = {
       id: document.getElementById('tId').value || null,
       fecha: document.getElementById('tFecha').value,
@@ -1067,67 +947,47 @@
       notas: document.getElementById('tNotas').value.trim(),
       forzarSuperposicion: !!forzar
     };
-
-    if (!payload.fecha || !payload.hora || !payload.cliente) {
-      toast('Completa fecha, hora y nombre del cliente.');
-      return;
-    }
+    if (!payload.fecha || !payload.hora || !payload.cliente) return toast('Completa fecha, hora y cliente.');
 
     showLoader(true);
-    google.script.run
-      .withSuccessHandler(res => {
+    try {
+      const res = await apiCall('saveTurno', payload);
+      if (!res.ok && res.overlap) {
         showLoader(false);
-        if (!res.ok && res.overlap) {
-          if (confirm(res.message + '\n\n¿Deseas guardarlo igual?')) {
-            submitTurno(true);
-          }
-          return;
-        }
-        state.turnos = res.turnos;
-        state.clientes = res.clientes;
-        populateClientesDatalist();
-        closeModal('turnoModal');
-        renderAll();
-        toast('Turno guardado');
-      })
-      .withFailureHandler(err => {
-        showLoader(false);
-        toast('Error: ' + err.message);
-      })
-      .saveTurno(payload);
+        if (confirm(res.message + '\n\n¿Deseas guardarlo igual?')) submitTurno(true);
+        return;
+      }
+      state.turnos = res.turnos;
+      state.clientes = res.clientes;
+      populateClientesDatalist();
+      closeModal('turnoModal');
+      renderAll();
+      toast('Turno guardado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
   }
 
-  function changeStatus(id, status) {
+  async function changeStatus(id, status) {
     showLoader(true);
-    google.script.run
-      .withSuccessHandler(res => {
-        showLoader(false);
-        state.turnos = res.turnos;
-        renderAll();
-        toast('Estado actualizado a ' + status);
-      })
-      .withFailureHandler(err => {
-        showLoader(false);
-        toast('Error: ' + err.message);
-      })
-      .updateTurnoStatus(id, status);
+    try {
+      const res = await apiCall('updateTurnoStatus', { id, status });
+      state.turnos = res.turnos;
+      renderAll();
+      toast('Estado actualizado a ' + status);
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
   }
 
-  function confirmDeleteTurno(id) {
+  async function confirmDeleteTurno(id) {
     if (!confirm('¿Eliminar este turno definitivamente?')) return;
     showLoader(true);
-    google.script.run
-      .withSuccessHandler(res => {
-        showLoader(false);
-        state.turnos = res.turnos;
-        renderAll();
-        toast('Turno eliminado');
-      })
-      .withFailureHandler(err => {
-        showLoader(false);
-        toast('Error: ' + err.message);
-      })
-      .deleteTurno(id);
+    try {
+      const res = await apiCall('deleteTurno', { id });
+      state.turnos = res.turnos;
+      renderAll();
+      toast('Turno eliminado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
   }
 
   function openServicioModal() {
@@ -1152,7 +1012,7 @@
     document.getElementById('servicioModal').classList.add('open');
   }
 
-  function submitServicio() {
+  async function submitServicio() {
     const payload = {
       row: document.getElementById('sRow').value ? Number(document.getElementById('sRow').value) : null,
       nombre: document.getElementById('sNombre').value.trim(),
@@ -1160,25 +1020,57 @@
       duracion: Number(document.getElementById('sDuracion').value) || 30,
       activo: document.getElementById('sActivo').value === 'SI'
     };
-    if (!payload.nombre) {
-      toast('Ingresá el nombre del servicio.');
-      return;
-    }
+    if (!payload.nombre) return toast('Ingresá el nombre del servicio.');
     showLoader(true);
-    google.script.run
-      .withSuccessHandler(res => {
-        showLoader(false);
-        state.servicios = res.servicios;
-        populateServicioSelect();
-        renderServicios();
-        closeModal('servicioModal');
-        toast('Servicio guardado');
-      })
-      .withFailureHandler(err => {
-        showLoader(false);
-        toast('Error: ' + err.message);
-      })
-      .saveServicio(payload);
+    try {
+      const res = await apiCall('saveServicio', payload);
+      state.servicios = res.servicios;
+      populateServicioSelect();
+      renderServicios();
+      closeModal('servicioModal');
+      toast('Servicio guardado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  function openGastoModal() {
+    document.getElementById('gFecha').value = state.today;
+    document.getElementById('gMonto').value = '';
+    document.getElementById('gConcepto').value = '';
+    document.getElementById('gNotas').value = '';
+    document.getElementById('gastoModal').classList.add('open');
+  }
+
+  async function submitGasto() {
+    const payload = {
+      fecha: document.getElementById('gFecha').value,
+      monto: Number(document.getElementById('gMonto').value) || 0,
+      concepto: document.getElementById('gConcepto').value.trim(),
+      categoria: document.getElementById('gCategoria').value,
+      notas: document.getElementById('gNotas').value.trim()
+    };
+    if (!payload.concepto || !payload.monto) return toast('Completa concepto y monto.');
+    showLoader(true);
+    try {
+      const res = await apiCall('saveGasto', payload);
+      state.gastos = res.gastos;
+      closeModal('gastoModal');
+      renderStats();
+      toast('Gasto registrado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
+  }
+
+  async function confirmDeleteGasto(id) {
+    if (!confirm('¿Eliminar este gasto?')) return;
+    showLoader(true);
+    try {
+      const res = await apiCall('deleteGasto', { id });
+      state.gastos = res.gastos;
+      renderStats();
+      toast('Gasto eliminado');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
   }
 
   function loadConfigUI() {
@@ -1186,13 +1078,12 @@
     document.getElementById('cfgCierre').value = state.config.hora_cierre || '21:00';
     document.getElementById('cfgDuracion').value = state.config.duracion_default || '30';
     const activeDays = String(state.config.dias_laborales || '1,2,3,4,5,6').split(',');
-    const grid = document.getElementById('daysGrid');
-    grid.innerHTML = DAY_NAMES.map((d, i) => `
+    document.getElementById('daysGrid').innerHTML = DAY_NAMES.map((d, i) => `
       <div class="day-chip ${activeDays.includes(String(i)) ? 'active' : ''}" data-day="${i}" onclick="this.classList.toggle('active')">${d}</div>
     `).join('');
   }
 
-  function saveSettings() {
+  async function saveSettings() {
     const days = [...document.querySelectorAll('#daysGrid .day-chip.active')].map(el => el.dataset.day).join(',');
     const cfg = {
       negocio_nombre: 'MANZU BARBER SHOP',
@@ -1202,22 +1093,15 @@
       dias_laborales: days
     };
     showLoader(true);
-    google.script.run
-      .withSuccessHandler(res => {
-        showLoader(false);
-        state.config = res.config;
-        toast('Configuración guardada');
-      })
-      .withFailureHandler(err => {
-        showLoader(false);
-        toast('Error: ' + err.message);
-      })
-      .saveConfig(cfg);
+    try {
+      const res = await apiCall('saveConfig', cfg);
+      state.config = res.config;
+      toast('Configuración guardada');
+    } catch (err) { toast(err.message); }
+    finally { showLoader(false); }
   }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   window.addEventListener('load', initApp);
 </script>
