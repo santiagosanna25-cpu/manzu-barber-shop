@@ -578,10 +578,10 @@
 <div id="loader"><div class="spinner"></div><span>Sincronizando...</span></div>
 
 <script>
-  // URL ya configurada con tu Web App de Google Apps Script
+  // URL verificada de tu Web App de Google Apps Script
   const API_URL = 'https://script.google.com/macros/s/AKfycbzIvvZr9DsWOu8lPsFv-bf9hwY73T32Ag97gpMkiCzniSEBgMx4ORz0IDXJraiJv40R/exec';
 
-  // PIN por defecto 1234 (no te lo va a pedir a cada rato, queda guardado)
+  // PIN por defecto 1234 (queda guardado para no pedirlo todo el tiempo)
   let CURRENT_PIN = localStorage.getItem('manzu_pin') || '1234';
   localStorage.setItem('manzu_pin', CURRENT_PIN);
 
@@ -610,13 +610,15 @@
     return `${p[2]}/${p[1]}/${p[0]}`;
   }
 
+  // Versión compatible con Safari/iOS y redirecciones de Google Apps Script
   async function apiCall(action, payload = {}) {
     const res = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
       body: JSON.stringify({ pin: CURRENT_PIN, action, payload })
     });
-    const json = await res.json();
+    const text = await res.text();
+    const json = JSON.parse(text);
     if (!json.ok && json.error) {
       if (json.error === 'PIN incorrecto') {
         localStorage.removeItem('manzu_pin');
