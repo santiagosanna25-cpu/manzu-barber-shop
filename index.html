@@ -143,12 +143,9 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .avail-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .avail-actions { display: flex; gap: 8px; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
     .stat-card.full {
       grid-column: span 2;
@@ -166,15 +163,49 @@
     .stat-done .stat-value { color: var(--green); }
     .stat-cancel .stat-value { color: var(--red); }
 
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px 0; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px 0; gap: 8px; }
     .section-title { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 0.6px; text-transform: uppercase; margin: 0; }
+
+    .block-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 14px 0 8px 2px;
+    }
+
+    /* Casillero vacío (disponible) */
+    .empty-slot-card {
+      background: rgba(28, 26, 23, 0.6);
+      border: 1px dashed #3A352E;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .empty-slot-card:active { background: var(--surface-elev); }
+    .empty-slot-time { font-size: 17px; font-weight: 800; color: var(--muted); min-width: 58px; }
+    .empty-slot-text { flex: 1; font-size: 14px; color: var(--muted); }
+    .empty-slot-btn {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(212, 168, 67, 0.4);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
 
     .turno-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border-left: 4px solid var(--yellow);
     }
     .turno-card.ATENDIDO { border-left-color: var(--green); }
@@ -211,6 +242,19 @@
     .btn-sm.done { background: var(--green-bg); color: var(--green); border-color: transparent; }
     .btn-sm.cancel { background: var(--red-bg); color: var(--red); border-color: transparent; }
     .btn-sm.wa { background: rgba(37, 211, 102, 0.16); color: #25D366; border-color: transparent; }
+
+    .btn-walkin {
+      width: 100%;
+      background: var(--green-bg);
+      border: 1px solid rgba(56, 176, 111, 0.45);
+      color: var(--green);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
 
     .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
     .date-bar input[type="date"] {
@@ -380,8 +424,10 @@
       </div>
     </div>
 
-    <div class="section-header">
-      <h2 class="section-title">Agenda de hoy</h2>
+    <button class="btn-walkin" onclick="openWalkInModal(state.today)">+ Agregar cliente de imprevisto (suma hoy)</button>
+
+    <div class="section-header" style="margin-top:8px;">
+      <h2 class="section-title">Grilla del día (08-12 / 15-00)</h2>
     </div>
     <div id="homeTurnosList"></div>
   </section>
@@ -397,6 +443,7 @@
       <button class="btn-sm" style="flex:0 0 44px;padding:10px;" onclick="shiftAgendaDate(1)">▶</button>
     </div>
     <div id="agendaAvailableCard"></div>
+    <button class="btn-walkin" onclick="openWalkInModal(document.getElementById('agendaDateInput').value)">+ Agregar cliente de imprevisto en esta fecha</button>
     <div id="agendaTurnosList"></div>
   </section>
 
@@ -439,19 +486,8 @@
       <h2 class="section-title">Horarios laborales</h2>
     </div>
     <div class="card">
-      <div class="row-2">
-        <div class="form-group">
-          <label>Apertura</label>
-          <input type="time" id="cfgApertura" class="input">
-        </div>
-        <div class="form-group">
-          <label>Cierre</label>
-          <input type="time" id="cfgCierre" class="input">
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Duración predeterminada (min)</label>
-        <input type="number" id="cfgDuracion" class="input" min="5" step="5">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        Grilla fija de lunes a sábado: <strong style="color:var(--gold);">08:00 a 12:00</strong> y <strong style="color:var(--gold);">15:00 a 00:00</strong> (turnos de 1 hora).
       </div>
       <div class="form-group">
         <label>Días laborales</label>
@@ -508,7 +544,7 @@
     </div>
     <div class="form-group">
       <label>Teléfono (WhatsApp)</label>
-      <input type="tel" id="tTelefono" class="input" placeholder="Ej: 3815551234">
+      <input type="tel" id="tTelefono" class="input" placeholder="Ej: 3815551234 (opcional)">
     </div>
     <div class="form-group">
       <label>Servicio</label>
@@ -521,7 +557,7 @@
       </div>
       <div class="form-group">
         <label>Duración (min)</label>
-        <input type="number" id="tDuracion" class="input" min="5" step="5">
+        <input type="number" id="tDuracion" class="input" min="15" step="15" value="60">
       </div>
     </div>
     <div class="form-group" id="tEstadoWrap" style="display:none;">
@@ -536,7 +572,7 @@
       <label>Notas</label>
       <textarea id="tNotas" rows="2" placeholder="Observaciones opcionales..."></textarea>
     </div>
-    <button class="btn-primary" onclick="submitTurno(false)">Guardar turno</button>
+    <button class="btn-primary" onclick="submitTurno(false)">Guardar</button>
   </div>
 </div>
 
@@ -559,7 +595,7 @@
       </div>
       <div class="form-group">
         <label>Duración (min)</label>
-        <input type="number" id="sDuracion" class="input" min="5" step="5" value="60">
+        <input type="number" id="sDuracion" class="input" min="15" step="15" value="60">
       </div>
     </div>
     <div class="form-group">
@@ -624,6 +660,11 @@
   const state = { today: '', turnos: [], servicios: [], clientes: [], gastos: [], config: {} };
   const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
+  // Grilla fija de 1 hora: mañana 08:00 a 12:00, tarde/noche 15:00 a 00:00
+  const MORNING_SLOTS = ['08:00', '09:00', '10:00', '11:00'];
+  const EVENING_SLOTS = ['15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'];
+  const ALL_SLOTS = [...MORNING_SLOTS, ...EVENING_SLOTS];
+
   function money(n) {
     return '$' + (Number(n) || 0).toLocaleString('es-AR');
   }
@@ -646,61 +687,31 @@
     return `${p[2]}/${p[1]}/${p[0]}`;
   }
 
-  function timeToMin(hhmm) {
-    const parts = String(hhmm || '00:00').split(':');
-    return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  function getDayOfWeek(dateIso) {
+    const d = new Date(dateIso + 'T12:00:00');
+    return d.getDay(); // 0=Dom, 1=Lun ... 6=Sáb
   }
 
-  function minToTime(m) {
-    if (m >= 24 * 60) return '00:00';
-    const h = Math.floor(m / 60).toString().padStart(2, '0');
-    const min = (m % 60).toString().padStart(2, '0');
-    return `${h}:${min}`;
+  function isWorkingDay(dateIso) {
+    const activeDays = String(state.config.dias_laborales || '1,2,3,4,5,6').split(',');
+    return activeDays.includes(String(getDayOfWeek(dateIso)));
   }
 
-  // Calcula huecos libres por bloques (08:00 a 12:00 y 14:00 a 00:00) con turnos de 1 hora
-  function getAvailableRanges(dateIso) {
-    const blocks = [
-      { start: 8 * 60, end: 12 * 60 },
-      { start: 14 * 60, end: 24 * 60 }
-    ];
-    const minDur = 60;
-
-    const turnos = state.turnos
-      .filter(t => t.fecha === dateIso && t.estado !== 'CANCELADO')
-      .sort((a, b) => a.hora.localeCompare(b.hora));
-
-    const ranges = [];
-
-    for (const block of blocks) {
-      let current = block.start;
-      const end = block.end;
-
-      for (const t of turnos) {
-        const tStart = timeToMin(t.hora);
-        const tEnd = tStart + (Number(t.duracion) || minDur);
-
-        if (tEnd > current && tStart < end) {
-          if (tStart > current && (tStart - current) >= minDur) {
-            ranges.push(`${minToTime(current)} a ${minToTime(tStart)}`);
-          }
-          current = Math.max(current, tEnd);
-        }
-      }
-
-      if (end > current && (end - current) >= minDur) {
-        ranges.push(`${minToTime(current)} a ${minToTime(end)}`);
-      }
-    }
-
-    return ranges;
+  // Devuelve las horas libres de la grilla fija (lunes a sábado)
+  function getAvailableSlotHours(dateIso) {
+    if (!isWorkingDay(dateIso)) return [];
+    const activeTurnos = state.turnos.filter(t => t.fecha === dateIso && t.estado !== 'CANCELADO');
+    return ALL_SLOTS.filter(slot => !activeTurnos.some(t => t.hora === slot));
   }
 
   function buildAvailableText(dateIso) {
-    const ranges = getAvailableRanges(dateIso);
     const label = dateIso === state.today ? 'HOY' : formatDateShort(dateIso);
-    if (!ranges.length) return `Agenda completa para ${label} en MANZU BARBER SHOP. Consultame por próximos días.`;
-    const list = ranges.map(r => `• ${r}`).join('\n');
+    if (!isWorkingDay(dateIso)) {
+      return `El día ${label} la barbería permanece cerrada. Consultame por otros días.`;
+    }
+    const free = getAvailableSlotHours(dateIso);
+    if (!free.length) return `Agenda completa para ${label} en MANZU BARBER SHOP. Consultame por próximos días.`;
+    const list = free.map(h => `• ${h} hs`).join('\n');
     return `✂️ *MANZU BARBER SHOP*\nTurnos disponibles para *${label}*:\n\n${list}\n\nEscribime para reservar tu lugar.`;
   }
 
@@ -727,18 +738,28 @@
   function renderAvailableBox(containerId, dateIso) {
     const container = document.getElementById(containerId);
     if (!container) return;
-    const ranges = getAvailableRanges(dateIso);
     const titleLabel = dateIso === state.today ? 'Turnos disponibles hoy' : `Disponibles · ${formatDateShort(dateIso)}`;
 
-    const chipsHtml = ranges.length
-      ? `<div class="slots-wrap">${ranges.map(r => `<span class="slot-chip">${r}</span>`).join('')}</div>`
-      : `<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Sin horarios libres disponibles para esta fecha.</div>`;
+    if (!isWorkingDay(dateIso)) {
+      container.innerHTML = `
+        <div class="avail-card">
+          <div class="avail-title"><span>✂ ${titleLabel}</span><span style="color:var(--red);">CERRADO</span></div>
+          <div style="font-size:13px;color:var(--muted);">Día de descanso (lunes a sábado abierto). Igual podés agregar turnos de imprevisto.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const free = getAvailableSlotHours(dateIso);
+    const chipsHtml = free.length
+      ? `<div class="slots-wrap">${free.map(h => `<span class="slot-chip" onclick="openSlotModal('${dateIso}','${h}')">${h}</span>`).join('')}</div>`
+      : `<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Sin horarios libres en la grilla fija.</div>`;
 
     container.innerHTML = `
       <div class="avail-card">
         <div class="avail-title">
           <span>✂ ${titleLabel}</span>
-          <span style="font-size:11px;color:var(--muted);font-weight:600;">${ranges.length} ${ranges.length === 1 ? 'franja' : 'franjas'}</span>
+          <span style="font-size:11px;color:var(--muted);font-weight:600;">${free.length} libres</span>
         </div>
         ${chipsHtml}
         <div class="avail-actions">
@@ -801,7 +822,7 @@
       state.config = data.config || {};
 
       document.getElementById('todayBadge').textContent = formatDateShort(state.today);
-      document.getElementById('homeDateText').textContent = `Hoy · ${formatDateShort(state.today)}`;
+      document.getElementById('homeDateText').textContent = `Hoy · ${DAY_NAMES[getDayOfWeek(state.today)]} ${formatDateShort(state.today)}`;
       document.getElementById('agendaDateInput').value = state.today;
       document.getElementById('statsMonth').value = state.today.slice(0, 7);
 
@@ -862,10 +883,70 @@
     `;
   }
 
+  function buildEmptySlotCard(dateIso, hour) {
+    return `
+      <div class="empty-slot-card" onclick="openSlotModal('${dateIso}', '${hour}')">
+        <div class="empty-slot-time">${hour}</div>
+        <div class="empty-slot-text">Disponible</div>
+        <div class="empty-slot-btn">+ Ocupar</div>
+      </div>
+    `;
+  }
+
+  // Renderiza SIEMPRE la grilla completa (08-12 y 15-00) + cualquier turno extra/imprevisto
+  function renderDaySchedule(containerId, dateIso) {
+    const container = document.getElementById(containerId);
+    const turnosDia = state.turnos
+      .filter(t => t.fecha === dateIso)
+      .sort((a, b) => a.hora.localeCompare(b.hora));
+
+    const extras = turnosDia.filter(t => !ALL_SLOTS.includes(t.hora));
+
+    let html = '';
+
+    if (isWorkingDay(dateIso)) {
+      html += `<div class="block-label">Turno Mañana (08:00 a 12:00)</div>`;
+      MORNING_SLOTS.forEach(hour => {
+        const matches = turnosDia.filter(t => t.hora === hour);
+        if (matches.length) {
+          matches.forEach(t => { html += buildTurnoCard(t); });
+          // Si solo hay cancelados, dejamos también el casillero libre para volver a ocuparlo
+          if (matches.every(t => t.estado === 'CANCELADO')) {
+            html += buildEmptySlotCard(dateIso, hour);
+          }
+        } else {
+          html += buildEmptySlotCard(dateIso, hour);
+        }
+      });
+
+      html += `<div class="block-label">Turno Tarde / Noche (15:00 a 00:00)</div>`;
+      EVENING_SLOTS.forEach(hour => {
+        const matches = turnosDia.filter(t => t.hora === hour);
+        if (matches.length) {
+          matches.forEach(t => { html += buildTurnoCard(t); });
+          if (matches.every(t => t.estado === 'CANCELADO')) {
+            html += buildEmptySlotCard(dateIso, hour);
+          }
+        } else {
+          html += buildEmptySlotCard(dateIso, hour);
+        }
+      });
+    } else {
+      html += `<div class="empty" style="margin-bottom:12px;">Día domingo: cerrado.</div>`;
+    }
+
+    if (extras.length) {
+      html += `<div class="block-label">Imprevistos / Fuera de horario fijo</div>`;
+      extras.forEach(t => { html += buildTurnoCard(t); });
+    }
+
+    container.innerHTML = html;
+  }
+
   function renderHome() {
     renderAvailableBox('homeAvailableCard', state.today);
 
-    const list = state.turnos.filter(t => t.fecha === state.today).sort((a, b) => a.hora.localeCompare(b.hora));
+    const list = state.turnos.filter(t => t.fecha === state.today);
     document.getElementById('kpiTotal').textContent = list.length;
     document.getElementById('kpiPend').textContent = list.filter(t => t.estado === 'PENDIENTE').length;
     document.getElementById('kpiAtend').textContent = list.filter(t => t.estado === 'ATENDIDO').length;
@@ -873,9 +954,7 @@
     const recaudado = list.filter(t => t.estado === 'ATENDIDO').reduce((a, t) => a + (Number(t.precio) || 0), 0);
     document.getElementById('kpiMoney').textContent = money(recaudado);
 
-    document.getElementById('homeTurnosList').innerHTML = list.length
-      ? list.map(buildTurnoCard).join('')
-      : '<div class="empty">No hay turnos agendados para hoy.<br>Tocá el botón + para agregar uno.</div>';
+    renderDaySchedule('homeTurnosList', state.today);
   }
 
   function shiftAgendaDate(days) {
@@ -888,12 +967,9 @@
 
   function renderAgenda() {
     const dateVal = document.getElementById('agendaDateInput').value;
-    if (dateVal) renderAvailableBox('agendaAvailableCard', dateVal);
-
-    const list = state.turnos.filter(t => t.fecha === dateVal).sort((a, b) => a.hora.localeCompare(b.hora));
-    document.getElementById('agendaTurnosList').innerHTML = list.length
-      ? list.map(buildTurnoCard).join('')
-      : `<div class="empty">No hay turnos para el ${formatDateShort(dateVal)}.</div>`;
+    if (!dateVal) return;
+    renderAvailableBox('agendaAvailableCard', dateVal);
+    renderDaySchedule('agendaTurnosList', dateVal);
   }
 
   function renderClientes() {
@@ -1037,8 +1113,31 @@
     const srv = state.servicios.find(s => s.nombre === document.getElementById('tServicio').value);
     if (srv) {
       document.getElementById('tPrecio').value = srv.precio;
-      document.getElementById('tDuracion').value = srv.duracion;
+      document.getElementById('tDuracion').value = srv.duracion || 60;
     }
+  }
+
+  // Abre el modal pre-llenando la fecha y hora del casillero vacío
+  function openSlotModal(dateIso, hour) {
+    openTurnoModal();
+    document.getElementById('turnoModalTitle').textContent = `Agendar · ${hour} hs`;
+    document.getElementById('tFecha').value = dateIso;
+    document.getElementById('tHora').value = hour;
+  }
+
+  // Abre el modal para un cliente de imprevisto (marcado como ATENDIDO para sumar directo)
+  function openWalkInModal(dateIso) {
+    openTurnoModal();
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('turnoModalTitle').textContent = 'Cliente de imprevisto';
+    document.getElementById('tFecha').value = dateIso || state.today;
+    document.getElementById('tHora').value = `${hh}:${mm}`;
+    document.getElementById('tCliente').value = 'Imprevisto';
+    document.getElementById('tEstadoWrap').style.display = 'block';
+    document.getElementById('tEstado').value = 'ATENDIDO';
+    document.getElementById('tNotas').value = 'Atendido sin turno previo';
   }
 
   function openTurnoModal() {
@@ -1047,7 +1146,7 @@
     const activeView = document.querySelector('.view.active').id;
     document.getElementById('tFecha').value = activeView === 'view-agenda'
       ? document.getElementById('agendaDateInput').value : state.today;
-    document.getElementById('tHora').value = '10:00';
+    document.getElementById('tHora').value = '09:00';
     document.getElementById('tCliente').value = '';
     document.getElementById('tTelefono').value = '';
     document.getElementById('tNotas').value = '';
@@ -1106,7 +1205,7 @@
       populateClientesDatalist();
       closeModal('turnoModal');
       renderAll();
-      toast('Turno guardado');
+      toast('Guardado correctamente');
     } catch (err) { toast(err.message); }
     finally { showLoader(false); }
   }
@@ -1218,9 +1317,6 @@
   }
 
   function loadConfigUI() {
-    document.getElementById('cfgApertura').value = state.config.hora_apertura || '08:00';
-    document.getElementById('cfgCierre').value = state.config.hora_cierre || '23:59';
-    document.getElementById('cfgDuracion').value = state.config.duracion_default || '60';
     const activeDays = String(state.config.dias_laborales || '1,2,3,4,5,6').split(',');
     document.getElementById('daysGrid').innerHTML = DAY_NAMES.map((d, i) => `
       <div class="day-chip ${activeDays.includes(String(i)) ? 'active' : ''}" data-day="${i}" onclick="this.classList.toggle('active')">${d}</div>
@@ -1231,9 +1327,9 @@
     const days = [...document.querySelectorAll('#daysGrid .day-chip.active')].map(el => el.dataset.day).join(',');
     const cfg = {
       negocio_nombre: 'MANZU BARBER SHOP',
-      hora_apertura: document.getElementById('cfgApertura').value,
-      hora_cierre: document.getElementById('cfgCierre').value,
-      duracion_default: document.getElementById('cfgDuracion').value,
+      hora_apertura: '08:00',
+      hora_cierre: '23:59',
+      duracion_default: '60',
       dias_laborales: days
     };
     showLoader(true);
